@@ -68,6 +68,11 @@ async function flashFirmware() {
     setStatus('Writing firmware at address 0x0…');
     await loader.writeFlash({
       fileArray: [{ data: firmware, address: FLASH_ADDRESS }],
+      // Keep the flash parameters stored in the image header and on the chip.
+      // These fields are required by esptool-js even when no override is needed.
+      flashMode: 'keep',
+      flashFreq: 'keep',
+      flashSize: 'keep',
       eraseAll: false,
       compress: true,
       reportProgress: (_fileIndex, written, total) => {
