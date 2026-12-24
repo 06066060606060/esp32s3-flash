@@ -15,6 +15,7 @@ h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.4rem); }
 .firmware-box { display: grid; grid-template-columns: 1fr; gap: 7px; padding: 16px; margin: 24px 0; border-radius: 12px; background: #0a1022; }
 .label { color: #8c99bd; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
 code { overflow-wrap: anywhere; color: #b9d1ff; }
+.value { color: #b9d1ff; }
 button { width: 100%; padding: 14px 18px; border: 0; border-radius: 10px; background: #5b7cfa; color: white; font: inherit; font-weight: 700; cursor: pointer; }
 button:hover { background: #7893ff; }
 button:disabled { opacity: .6; cursor: wait; }

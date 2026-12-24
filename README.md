@@ -1,25 +1,28 @@
 # esp32s3-flash
 
-Webflasher public pour ESP32-S3, basé sur [`esptool-js`](https://github.com/espressif/esptool-js).
+Public ESP32-S3 web flasher based on [`esptool-js`](https://github.com/espressif/esptool-js).
 
-## Fonctionnement
+## Features
 
-- firmware téléchargé depuis `https://tesla.xbmod.fr/firmware.bin` ;
-- adresse de flash fixe : `0x0` ;
-- détection et refus des puces qui ne sont pas des ESP32-S3 ;
-- flash via Web Serial dans Chrome ou Edge ;
-- aucun accès aux eFuses et aucune activation de Secure Boot.
+- Downloads a remote firmware image;
+- uses a fixed flash address of `0x0`;
+- detects and rejects chips other than ESP32-S3;
+- flashes through Web Serial in Chrome or Edge;
+- never accesses or writes eFuses;
+- does not enable Secure Boot.
 
-Le serveur qui héberge le `.bin` doit autoriser le téléchargement cross-origin avec CORS, par exemple `Access-Control-Allow-Origin: *`.
+The firmware endpoint is configured in the source code and is intentionally not displayed in the web interface.
 
-## Développement
+The firmware server must allow cross-origin downloads with CORS, for example `Access-Control-Allow-Origin: *`.
+
+## Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Web Serial nécessite une origine sécurisée : HTTPS ou `localhost`.
+Web Serial requires a secure origin: HTTPS or `localhost`.
 
 ## Build
 
@@ -27,8 +30,8 @@ Web Serial nécessite une origine sécurisée : HTTPS ou `localhost`.
 npm run build
 ```
 
-Le workflow GitHub Actions publie automatiquement `dist` sur GitHub Pages à chaque push sur `main`.
+The GitHub Actions workflow automatically publishes `dist` to GitHub Pages on every push to `main`.
 
-## Limites
+## Limitations
 
-Le firmware doit être une image flash complète compatible avec l’écriture à `0x0`. `esptool-js` ne programme pas les eFuses et ne remplace pas `espefuse` ou `espsecure`.
+The firmware must be a complete flash image compatible with writing at `0x0`. `esptool-js` does not program eFuses and does not replace `espefuse` or `espsecure`.

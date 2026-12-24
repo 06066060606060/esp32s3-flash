@@ -5,12 +5,9 @@ const FIRMWARE_URL = 'https://tesla.xbmod.fr/firmware.bin';
 const FLASH_ADDRESS = 0x0;
 
 const flashButton = document.querySelector('#flash-button');
-const firmwareUrl = document.querySelector('#firmware-url');
 const status = document.querySelector('#status');
 const progressBar = document.querySelector('#progress-bar');
 const log = document.querySelector('#log');
-
-firmwareUrl.textContent = FIRMWARE_URL;
 
 function writeLog(message) {
   log.textContent += `${message}\n`;
@@ -28,14 +25,14 @@ function setProgress(value) {
 }
 
 async function downloadFirmware() {
-  setStatus('Téléchargement du firmware…');
+  setStatus('Downloading firmware…');
   const response = await fetch(FIRMWARE_URL, { cache: 'no-store' });
   if (!response.ok) {
-    throw new Error(`Téléchargement impossible : HTTP ${response.status} ${response.statusText}`);
+    throw new Error(`Firmware download failed: HTTP ${response.status} ${response.statusText}`);
   }
   const data = new Uint8Array(await response.arrayBuffer());
   if (data.length < 4) {
-    throw new Error('Le fichier firmware est vide ou invalide.');
+    throw new Error('The firmware file is empty or invalid.');
   }
   writeLog(`Firmware téléchargé : ${data.length} octets.`);
   return data;
@@ -43,11 +40,11 @@ async function downloadFirmware() {
 
 async function flashFirmware() {
   if (!('serial' in navigator)) {
-    throw new Error('Web Serial n’est pas disponible. Utilise Chrome ou Edge en HTTPS.');
+    throw new Error('Web Serial is unavailable. Use Chrome or Edge over HTTPS.');
   }
 
   const firmware = await downloadFirmware();
-  setStatus('Sélectionne le port USB de l’ESP32-S3…');
+  setStatus('Select the ESP32-S3 USB port…');
   const port = await navigator.serial.requestPort();
   const transport = new Transport(port, true);
   const loader = new ESPLoader({
@@ -61,14 +58,14 @@ async function flashFirmware() {
   });
 
   try {
-    setStatus('Connexion à la carte…');
+    setStatus('Connecting to the board…');
     const chipName = await loader.main();
     writeLog(`Chip détecté : ${chipName}`);
     if (!String(chipName).toUpperCase().includes('ESP32-S3')) {
-      throw new Error(`Cette page accepte uniquement ESP32-S3. Chip détecté : ${chipName}`);
+      throw new Error(`This page only supports ESP32-S3. Detected chip: ${chipName}`);
     }
 
-    setStatus('Écriture du firmware à l’adresse 0x0…');
+    setStatus('Writing firmware at address 0x0…');
     await loader.writeFlash({
       fileArray: [{ data: firmware, address: FLASH_ADDRESS }],
       eraseAll: false,
@@ -76,12 +73,12 @@ async function flashFirmware() {
       reportProgress: (_fileIndex, written, total) => {
         const percent = total ? (written / total) * 100 : 0;
         setProgress(percent);
-        status.textContent = `Écriture du firmware… ${percent.toFixed(0)} %`;
+        status.textContent = `Writing firmware… ${percent.toFixed(0)} %`;
       },
     });
     await loader.after('hard_reset');
     setProgress(100);
-    setStatus('Firmware ESP32-S3 flashé avec succès.');
+    setStatus('ESP32-S3 firmware flashed successfully.');
   } finally {
     await transport.disconnect().catch(() => {});
   }
