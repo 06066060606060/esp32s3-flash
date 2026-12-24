@@ -11,7 +11,7 @@ Public ESP32-S3 web flasher based on [`esptool-js`](https://github.com/espressif
 - never accesses or writes eFuses;
 - does not enable Secure Boot.
 
-The firmware endpoint is configured in the source code and is intentionally not displayed in the web interface.
+The deployment workflow mirrors the firmware image into the GitHub Pages site, so the browser downloads it from the same origin and does not require CORS on the source server. The source endpoint is intentionally not displayed in the web interface.
 
 The firmware server must allow cross-origin downloads with CORS, for example `Access-Control-Allow-Origin: *`.
 
