@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ESP32-S3 Flash</title>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card">
+        <p class="eyebrow">WebFlasher</p>
+        <h1>ESP32-S3 Flash</h1>
+        <p class="intro">Flashe le firmware distant directement sur un ESP32-S3 via Web Serial.</p>
+
+        <div class="firmware-box">
+          <span class="label">Firmware distant</span>
+          <code id="firmware-url"></code>
+          <span class="label">Adresse de flash</span>
+          <code>0x0</code>
+        </div>
+
+        <div class="actions">
+          <button id="flash-button" type="button">Connecter et flasher</button>
+        </div>
+
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-track"><div id="progress-bar"></div></div>
+          <p id="status">Prêt. Utilise Chrome ou Edge, puis connecte l’ESP32-S3 en USB.</p>
+        </div>
+
+        <details>
+          <summary>Journal</summary>
+          <pre id="log" aria-live="polite"></pre>
+        </details>
+      </section>
+      <p class="note">Le navigateur demandera l’autorisation d’accéder au port série. Aucun eFuse n’est écrit par cette page.</p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
