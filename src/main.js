@@ -26,16 +26,33 @@ function setProgress(value) {
 
 async function downloadFirmware() {
   setStatus('Downloading firmware…');
-  const response = await fetch(FIRMWARE_URL, { cache: 'no-store' });
-  if (!response.ok) {
-    throw new Error(`Firmware download failed: HTTP ${response.status} ${response.statusText}`);
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const separator = FIRMWARE_URL.includes('?') ? '&' : '?';
+      const response = await fetch(`${FIRMWARE_URL}${separator}v=${Date.now()}`, {
+        cache: 'no-store',
+        mode: 'cors',
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} ${response.statusText}`);
+      }
+      const data = new Uint8Array(await response.arrayBuffer());
+      if (data.length < 4) {
+        throw new Error('The firmware file is empty or invalid.');
+      }
+      writeLog(`Firmware downloaded: ${data.length} bytes.`);
+      return data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) {
+        setStatus(`Firmware download retry ${attempt + 1}/3…`);
+        await new Promise((resolve) => setTimeout(resolve, 700));
+      }
+    }
   }
-  const data = new Uint8Array(await response.arrayBuffer());
-  if (data.length < 4) {
-    throw new Error('The firmware file is empty or invalid.');
-  }
-  writeLog(`Firmware téléchargé : ${data.length} octets.`);
-  return data;
+  const reason = lastError instanceof Error ? lastError.message : String(lastError);
+  throw new Error(`Firmware download failed after 3 attempts (${reason}). Check CORS and network access.`);
 }
 
 async function flashFirmware() {
