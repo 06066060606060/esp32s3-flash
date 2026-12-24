@@ -27,6 +27,8 @@ Web Serial nécessite une origine sécurisée : HTTPS ou `localhost`.
 npm run build
 ```
 
+Le workflow GitHub Actions publie automatiquement `dist` sur GitHub Pages à chaque push sur `main`.
+
 ## Limites
 
 Le firmware doit être une image flash complète compatible avec l’écriture à `0x0`. `esptool-js` ne programme pas les eFuses et ne remplace pas `espefuse` ou `espsecure`.
