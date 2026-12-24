@@ -27,6 +27,17 @@ function setProgress(value) {
   progressBar.style.width = `${Math.max(0, Math.min(100, value))}%`;
 }
 
+// esptool-js 0.5.x accepts firmware data as a binary string. Convert in
+// chunks so large images do not exceed the JavaScript argument limit.
+function bytesToBinaryString(bytes) {
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return binary;
+}
+
 async function downloadFirmware() {
   setStatus('Downloading firmware…');
   let lastError;
@@ -64,6 +75,7 @@ async function flashFirmware() {
   }
 
   const firmware = await downloadFirmware();
+  const firmwareBinary = bytesToBinaryString(firmware);
   setStatus('Select the ESP32-S3 USB port…');
   const port = await navigator.serial.requestPort();
   const transport = new Transport(port, true);
@@ -87,7 +99,7 @@ async function flashFirmware() {
 
     setStatus('Writing firmware at address 0x0…');
     await loader.writeFlash({
-      fileArray: [{ data: firmware, address: FLASH_ADDRESS }],
+      fileArray: [{ data: firmwareBinary, address: FLASH_ADDRESS }],
       // Keep the flash parameters stored in the image header and on the chip.
       // These fields are required by esptool-js even when no override is needed.
       flashMode: 'keep',
