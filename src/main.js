@@ -1,10 +1,9 @@
 import { ESPLoader, Transport } from 'esptool-js';
 import './style.css';
 
-// The deployment workflow mirrors the remote image into this site's origin.
-// This avoids browser CORS restrictions while keeping the source endpoint out
-// of the public page code.
-const FIRMWARE_URL = `${import.meta.env.BASE_URL}firmware.bin`;
+// The firmware is fetched directly from the remote server for every flash.
+// The endpoint is intentionally not displayed in the web interface.
+const FIRMWARE_URL = 'https://tesla.xbmod.fr/firmware.bin';
 const FLASH_ADDRESS = 0x0;
 
 const flashButton = document.querySelector('#flash-button');

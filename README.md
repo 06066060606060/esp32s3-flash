@@ -4,14 +4,14 @@ Public ESP32-S3 web flasher based on [`esptool-js`](https://github.com/espressif
 
 ## Features
 
-- Downloads a remote firmware image;
+- Downloads the firmware directly from the remote server for every flash;
 - uses a fixed flash address of `0x0`;
 - detects and rejects chips other than ESP32-S3;
 - flashes through Web Serial in Chrome or Edge;
 - never accesses or writes eFuses;
 - does not enable Secure Boot.
 
-The deployment workflow mirrors the firmware image into the GitHub Pages site, so the browser downloads it from the same origin and does not require CORS on the source server. The source endpoint is intentionally not displayed in the web interface.
+The source endpoint is configured in the code and intentionally not displayed in the web interface. The remote server must allow browser CORS requests, for example with `Access-Control-Allow-Origin: *`.
 
 The firmware server must allow cross-origin downloads with CORS, for example `Access-Control-Allow-Origin: *`.
 
